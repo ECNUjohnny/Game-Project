@@ -16,6 +16,8 @@ public class PlayerHealthSystem : MonoBehaviour, IDamageable
 
     private float Health;
 
+    public float CurrentHealth => Health;
+
     private Animator animator;
 
     private CharacterController controller;
@@ -56,6 +58,29 @@ public class PlayerHealthSystem : MonoBehaviour, IDamageable
         SetRagdollState(false);
 
         Health = fullHealth;
+        RefreshHealthMeter();
+    }
+
+    public void SetCurrentHealth(float value)
+    {
+        if (isDead || float.IsNaN(value) || float.IsInfinity(value)) return;
+        Health = Mathf.Clamp(value, 0f, fullHealth);
+        RefreshHealthMeter();
+        CheckDeath();
+    }
+
+    public void SetMaxHealth(float value)
+    {
+        if (isDead || float.IsNaN(value) || float.IsInfinity(value)) return;
+        fullHealth = Mathf.Max(1f, value);
+        Health = Mathf.Clamp(Health, 0f, fullHealth);
+        RefreshHealthMeter();
+    }
+
+    private void RefreshHealthMeter()
+    {
+        if (HealthSystemMeter != null)
+            HealthSystemMeter.fillAmount = fullHealth > 0f ? Health / fullHealth : 0f;
     }
 
     public void TakeDamage(float amount, Vector3 hitPoint, Vector3 hitNormal)
@@ -64,7 +89,7 @@ public class PlayerHealthSystem : MonoBehaviour, IDamageable
         
         Health -= amount;
 
-        HealthSystemMeter.fillAmount = Health / fullHealth;
+        RefreshHealthMeter();
 
         if (bloodEffect != null)
         {
@@ -73,7 +98,12 @@ public class PlayerHealthSystem : MonoBehaviour, IDamageable
             Destroy(blood, 1.5f);
         }
 
-        if (Health <= 0)
+        CheckDeath();
+    }
+
+    private void CheckDeath()
+    {
+        if (!isDead && Health <= 0)
         {
             isDead = true;
 

@@ -19,6 +19,13 @@ public class TimeManager : MonoBehaviour, ISaveable
 
     public Gradient ambientLightColor;
 
+    public void SetTimeOfDay(float hours)
+    {
+        if (float.IsNaN(hours) || float.IsInfinity(hours)) return;
+        timeOfDay = Mathf.Repeat(hours, 24f);
+        UpdateSun();
+    }
+
     void Update()
     {
         UpdateClock();
@@ -60,9 +67,9 @@ public class TimeManager : MonoBehaviour, ISaveable
 
         // Debug.Log(timeRatio);
 
-        sunLight.enabled = sunLight.intensity > 0.05f;
-
         sunLight.intensity = sunIntensityCurve.Evaluate(timeRatio);
+
+        sunLight.enabled = sunLight.intensity > 0.05f;
 
         RenderSettings.ambientLight = ambientLightColor.Evaluate(timeRatio);
     }

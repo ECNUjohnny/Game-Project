@@ -35,6 +35,21 @@ public class WeaponController : MonoBehaviour
 
     private float timeScale;
 
+    private float? damageOverride;
+
+    public float CurrentDamage => damageOverride ?? (weaponData != null ? weaponData.damage : 0f);
+
+    public void SetDamageOverride(float damage)
+    {
+        if (float.IsNaN(damage) || float.IsInfinity(damage)) return;
+        damageOverride = Mathf.Max(0f, damage);
+    }
+
+    public void ResetDamageOverride()
+    {
+        damageOverride = null;
+    }
+
     public void Init(WeaponData data)
     {
         nextFireTime = 0;
@@ -44,6 +59,7 @@ public class WeaponController : MonoBehaviour
         OnAmmoChanged?.Invoke(false);
 
         weaponData = data;
+        ResetDamageOverride();
     }
 
     public void Shoot(Vector3 aimOrigin, Vector3 aimDirection)
@@ -78,7 +94,7 @@ public class WeaponController : MonoBehaviour
             
             if (hitInfo.collider.TryGetComponent<IDamageable>(out var damageable))
             {
-                damageable.TakeDamage(weaponData.damage, hitInfo.point, hitInfo.normal);
+                damageable.TakeDamage(CurrentDamage, hitInfo.point, hitInfo.normal);
             }
         }
         else

@@ -67,6 +67,8 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if (UIManager.Instance != null && UIManager.Instance.IsPause()) return;
+
         hRaw = Input.GetAxisRaw("Horizontal");
         vRaw = Input.GetAxisRaw("Vertical");
         isGrounded = controller.isGrounded;
@@ -126,6 +128,8 @@ public class PlayerMovement : MonoBehaviour
 
     void LateUpdate()
     {
+        if (UIManager.Instance != null && UIManager.Instance.IsPause()) return;
+
         if (!Input.GetKey(Vision) && Input.GetMouseButton(1))
         {
     

@@ -89,6 +89,8 @@ public class UIManager : MonoBehaviour
         {
             Instance = this;
 
+            if (GetComponent<CreatorPanel>() == null) gameObject.AddComponent<CreatorPanel>();
+
         }
         else
         {
@@ -170,6 +172,8 @@ public class UIManager : MonoBehaviour
 
     void Update()
     {
+        if (CreatorPanel.IsOpen || CreatorPanel.LastClosedFrame == Time.frameCount) return;
+
         if (Input.GetKeyDown(showGoldPanel))
         {
             ShowGoldPanle();
@@ -199,7 +203,7 @@ public class UIManager : MonoBehaviour
 
     public bool IsPause()
     {
-        if (state == State.stop) return true;   
+        if (CreatorPanel.IsOpen || CreatorPanel.LastClosedFrame == Time.frameCount || state == State.stop) return true;
         else return false;
     } 
 
